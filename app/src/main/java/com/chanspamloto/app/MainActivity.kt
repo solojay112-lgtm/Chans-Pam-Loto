@@ -5,21 +5,20 @@ import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.Alignment
+
 data class TicketLine(
     val draw: String,
     val number: String,
@@ -45,8 +44,12 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChansPamLotoApp(context: Context) {
+
     val prefs = remember {
-        context.getSharedPreferences("chans_pam_loto", Context.MODE_PRIVATE)
+        context.getSharedPreferences(
+            "chans_pam_loto",
+            Context.MODE_PRIVATE
+        )
     }
 
     var draws by remember {
@@ -59,7 +62,9 @@ fun ChansPamLotoApp(context: Context) {
     }
 
     var adminPin by remember {
-        mutableStateOf(prefs.getString("admin_pin", "1234") ?: "1234")
+        mutableStateOf(
+            prefs.getString("admin_pin", "1234") ?: "1234"
+        )
     }
 
     var selectedDraw by remember { mutableStateOf("Chicago") }
@@ -86,10 +91,24 @@ fun ChansPamLotoApp(context: Context) {
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        "CHANS PAM LOTO",
-                        fontWeight = FontWeight.Bold
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Image(
+                            painter = painterResource(
+                                id = R.drawable.logo_app
+                            ),
+                            contentDescription = "Logo CHANS PAM LOTO",
+                            modifier = Modifier.size(42.dp)
+                        )
+
+                        Spacer(modifier = Modifier.width(10.dp))
+
+                        Text(
+                            "CHANS PAM LOTO",
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 },
                 actions = {
                     TextButton(onClick = {
@@ -119,6 +138,7 @@ fun ChansPamLotoApp(context: Context) {
 
             item {
                 Text("Chwazi tiraj la")
+
                 var expanded by remember { mutableStateOf(false) }
 
                 ExposedDropdownMenuBox(
@@ -214,11 +234,13 @@ fun ChansPamLotoApp(context: Context) {
 
             item {
                 HorizontalDivider()
+
                 Text(
                     "VANT JODI A",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
+
                 Text(
                     "Total: $total HTG",
                     style = MaterialTheme.typography.headlineSmall
@@ -238,6 +260,7 @@ fun ChansPamLotoApp(context: Context) {
 
             item {
                 HorizontalDivider()
+
                 Text(
                     "REZILTA TIRAJ YO",
                     style = MaterialTheme.typography.titleLarge,
@@ -361,6 +384,7 @@ fun ChansPamLotoApp(context: Context) {
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text("Ajoute yon tiraj")
+
                     OutlinedTextField(
                         value = newDraw,
                         onValueChange = { newDraw = it },
@@ -369,12 +393,16 @@ fun ChansPamLotoApp(context: Context) {
 
                     Button(onClick = {
                         val name = newDraw.trim()
+
                         if (name.isNotEmpty() &&
                             !draws.any { it.equals(name, true) }
                         ) {
                             draws = draws + name
                             prefs.edit()
-                                .putString("draws", draws.joinToString(","))
+                                .putString(
+                                    "draws",
+                                    draws.joinToString(",")
+                                )
                                 .apply()
                             newDraw = ""
                         }
@@ -383,19 +411,23 @@ fun ChansPamLotoApp(context: Context) {
                     }
 
                     Text("Tiraj ki disponib")
+
                     draws.forEach { draw ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(draw)
+
                             TextButton(onClick = {
                                 draws = draws - draw
+
                                 prefs.edit()
                                     .putString(
                                         "draws",
                                         draws.joinToString(",")
-                                    ).apply()
+                                    )
+                                    .apply()
 
                                 if (selectedDraw == draw && draws.isNotEmpty()) {
                                     selectedDraw = draws.first()
@@ -407,7 +439,9 @@ fun ChansPamLotoApp(context: Context) {
                     }
 
                     HorizontalDivider()
+
                     Text("Chanje PIN administratè")
+
                     OutlinedTextField(
                         value = newPin,
                         onValueChange = {
@@ -424,9 +458,11 @@ fun ChansPamLotoApp(context: Context) {
                     Button(onClick = {
                         if (newPin.length >= 4) {
                             adminPin = newPin
+
                             prefs.edit()
                                 .putString("admin_pin", adminPin)
                                 .apply()
+
                             newPin = ""
                             message = "PIN administratè a chanje."
                         }
@@ -436,7 +472,9 @@ fun ChansPamLotoApp(context: Context) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showSettings = false }) {
+                TextButton(onClick = {
+                    showSettings = false
+                }) {
                     Text("FÈMEN")
                 }
             }
